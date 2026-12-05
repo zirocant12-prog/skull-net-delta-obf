@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKULL-NET // DELTA OBFUSCATOR HD</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg: #040406;
+      --surface: rgba(14, 12, 18, 0.86);
+      --surface-2: rgba(22, 18, 28, 0.94);
+      --line: rgba(255, 36, 68, 0.32);
+      --crimson: #ff1e3d;
+      --crimson-glow: rgba(255, 30, 61, 0.45);
+      --discord: #5865f2;
+      --youtube: #ff2442;
+      --tox: #19ff88;
+      --text: #f6f6fa;
+      --muted: #9a98ab;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow-x: hidden;
+    }
+
+    /* Gumagalaw na usok + crimson fog layers */
+    #smokeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .fog-layer {
+      position: fixed;
+      inset: -25%;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 18% 82%, rgba(175, 16, 38, 0.24), transparent 55%),
+        radial-gradient(ellipse at 82% 22%, rgba(255, 62, 32, 0.14), transparent 50%),
+        radial-gradient(ellipse at 50% 100%, rgba(105, 105, 125, 0.18), transparent 60%);
+      filter: blur(28px);
+      animation: driftFog 18s ease-in-out infinite alternate;
+    }
+
+    .fog-layer.second {
+      animation: driftFogAlt 24s ease-in-out infinite alternate;
+      opacity: 0.75;
+    }
+
+    @keyframes driftFog {
+      0% { transform: translate3d(-2%, 2%, 0) scale(1); }
+      50% { transform: translate3d(3%, -3%, 0) scale(1.06); }
+      100% { transform: translate3d(-1%, -2%, 0) scale(1.03); }
+    }
+
+    @keyframes driftFogAlt {
+      0% { transform: translate3d(2%, -2%, 0) scale(1.04); }
+      100% { transform: translate3d(-3%, 3%, 0) scale(1); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 14px 44px;
+    }
+
+    .hero {
+      position: relative;
+      background: linear-gradient(155deg, rgba(28, 10, 16, 0.92), rgba(9, 9, 13, 0.9));
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 38px rgba(255, 30, 61, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 42, 74, 0.09) 50%, transparent 80%);
+      transform: translateX(-100%);
+      animation: scanSweep 5.2s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scanSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .skull-box {
+      width: 60px;
+      height: 60px;
+      border-radius: 13px;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 45, 75, 0.32), rgba(12, 10, 15, 0.96));
+      border: 1px solid rgba(255, 65, 92, 0.55);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      box-shadow: 0 0 24px var(--crimson-glow);
+      animation: skullPulse 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes skullPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(255, 30, 61, 0.35); }
+      50% { transform: scale(1.04); box-shadow: 0 0 32px rgba(255, 65, 92, 0.68); }
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #ff3f5b;
+      text-shadow: 0 0 16px rgba(255, 30, 61, 0.5);
+    }
+
+    .hero-sub {
+      margin: 5px 0 0;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .social-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.24s ease, filter 0.2s ease;
+    }
+
+    .social-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.45s ease;
+    }
+
+    .social-btn:hover::before {
+      left: 140%;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .social-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-discord {
+      background: linear-gradient(135deg, #5865f2, #3c47c9);
+      border: 1px solid rgba(139, 149, 255, 0.45);
+      box-shadow: 0 6px 20px rgba(88, 101, 242, 0.32);
+    }
+
+    .btn-youtube {
+      background: linear-gradient(135deg, #ff2442, #a8081e);
+      border: 1px solid rgba(255, 110, 130, 0.45);
+      box-shadow: 0 6px 20px rgba(255, 36, 66, 0.34);
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 30, 61, 0.12);
+      border: 1px solid rgba(255, 65, 92, 0.35);
+      color: #ff8597;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sec-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #f8d7dc;
+      text-transform: uppercase;
+    }
+
+    .dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px dashed rgba(255, 77, 103, 0.48);
+      margin-bottom: 11px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--tox);
+      box-shadow: 0 0 20px rgba(25, 255, 136, 0.2);
+    }
+
+    input[type="file"] { display: none; }
+
+    .file-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 215px;
+      background: rgba(6, 6, 9, 0.93);
+      color: var(--tox);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      resize: vertical;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(255, 30, 61, 0.2);
+    }
+
+    #outputCode {
+      color: #f9fafb;
+      background: rgba(5, 5, 8, 0.96);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid rgba(255, 65, 92, 0.35);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.45s ease;
+    }
+
+    .btn:hover::before {
+      left: 140%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff1e3d, #a6091e);
+      color: #fff;
+      box-shadow: 0 6px 22px rgba(255, 30, 61, 0.38);
+      animation: btnGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes btnGlow {
+      0%, 100% { box-shadow: 0 6px 20px rgba(255, 30, 61, 0.34); }
+      50% { box-shadow: 0 6px 28px rgba(255, 85, 50, 0.52); }
+    }
+
+    .btn-ghost {
+      background: rgba(24, 22, 32, 0.92);
+      color: #ecebf5;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      text-transform: none;
+      font-weight: 700;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--crimson);
+      box-shadow: 0 0 16px rgba(255, 30, 61, 0.24);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #ff5b73;
+      min-height: 20px;
+    }
+
+    .status.ok {
+      color: var(--tox);
+      text-shadow: 0 0 10px rgba(25, 255, 136, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="smokeCanvas"></canvas>
+  <div class="fog-layer"></div>
+  <div class="fog-layer second"></div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="brand-left">
+          <div class="skull-box">☠</div>
+          <div>
+            <h1 class="hero-title">SKULL-NET // DELTA OBFUSCATOR</h1>
+            <p class="hero-sub">Byte-Rotation + Rolling XOR + Checksum Anti-Tamper • Delta Loadstring Ready</p>
+          </div>
+        </div>
+
+        <div class="social-row">
+          <a class="social-btn btn-discord" href="https://discord.gg/7w5N39gHKY" target="_blank" rel="noopener noreferrer">
+            <span>💬</span>
+            <span>Discord</span>
+          </a>
+          <a class="social-btn btn-youtube" href="https://youtube.com/@codexthycntkl?si=T_9rSicUNOYU-WYK" target="_blank" rel="noopener noreferrer">
+            <span>▶</span>
+            <span>YouTube</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pills">
+        <span class="pill">DELTA LOADSTRING COMPATIBLE</span>
+        <span class="pill">MULTI-STAGE ANTI-TAMPER</span>
+        <span class="pill">.LUA / .TXT FILE UPLOAD</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-title">01 // Input Lua Script</span>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <input id="fileInput" type="file" accept=".lua,.txt" />
+        <button id="uploadBtn" class="btn btn-ghost" type="button">⬆ Upload .lua / .txt</button>
+        <span id="fileName" class="file-meta">Drag/drop file here or paste Lua code below.</span>
+      </div>
+
+      <textarea id="inputCode" placeholder="-- I-paste dito ang Lua script mo o mag-upload ng file...&#10;print('[SKULL-NET] Delta payload active!')"></textarea>
+
+      <div class="controls">
+        <label for="rounds" class="sec-title" style="font-size:0.76rem;">Passes:</label>
+        <select id="rounds">
+          <option value="1" selected>1x Standard (Fastest)</option>
+          <option value="2">2x Layered</option>
+          <option value="3">3x Heavy</option>
+        </select>
+
+        <button id="obfBtn" class="btn btn-primary" type="button">☠ Forge Payload</button>
+        <button id="clearBtn" class="btn btn-ghost" type="button">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <span class="sec-title">02 // Forged Delta Output</span>
+        <div class="controls" style="margin:0;">
+          <button id="copyBtn" class="btn btn-ghost" type="button">Copy</button>
+          <button id="dlBtn" class="btn btn-ghost" type="button">Download .lua</button>
+        </div>
+      </div>
+
+      <textarea id="outputCode" readonly placeholder="-- Lalabas dito ang obfuscated Lua code para sa Delta loadstring..."></textarea>
+      <div id="status" class="status ok">[SYSTEM] Ready to forge Delta payload.</div>
+    </div>
+  </div>
+
+  <script>
+    // Gumagalaw na usok + crimson embers sa canvas
+    const canvas = document.getElementById("smokeCanvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, puffs, embers;
+
+    function resizeCanvas() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      const puffCount = Math.min(28, Math.max(12, Math.floor(w / 45)));
+      puffs = Array.from({ length: puffCount }, () => ({
+        x: Math.random() * w,
+        y: h + Math.random() * h * 0.4,
+        r: 75 + Math.random() * 135,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -(0.35 + Math.random() * 0.65),
+        alpha: 0.04 + Math.random() * 0.07,
+        redTint: Math.random() > 0.45
+      }));
+
+      const emberCount = Math.min(45, Math.max(18, Math.floor(w / 28)));
+      embers = Array.from({ length: emberCount }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 1.2 + Math.random() * 2.4,
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: -(0.7 + Math.random() * 1.5),
+        life: Math.random()
+      }));
+    }
+
+    function drawSmoke() {
+      ctx.clearRect(0, 0, w, h);
+
+      for (const p of puffs) {
+        p.x += p.vx + Math.sin(p.y * 0.008) * 0.25;
+        p.y += p.vy;
+        p.r += 0.08;
+
+        if (p.y + p.r < -60) {
+          p.x = Math.random() * w;
+          p.y = h + p.r + 20;
+          p.r = 70 + Math.random() * 110;
+        }
+
+        const grad = ctx.createRadialGradient(p.x, p.y, p.r * 0.1, p.x, p.y, p.r);
+        if (p.redTint) {
+          grad.addColorStop(0, `rgba(190, 24, 46, ${p.alpha})`);
+          grad.addColorStop(1, "rgba(190, 24, 46, 0)");
+        } else {
+          grad.addColorStop(0, `rgba(120, 120, 140, ${p.alpha * 0.85})`);
+          grad.addColorStop(1, "rgba(120, 120, 140, 0)");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const e of embers) {
+        e.x += e.vx + Math.cos(e.y * 0.02) * 0.35;
+        e.y += e.vy;
+        e.life -= 0.003;
+
+        if (e.y < -10 || e.life <= 0) {
+          e.x = Math.random() * w;
+          e.y = h + 10;
+          e.life = 0.6 + Math.random() * 0.4;
+        }
+
+        ctx.fillStyle = `rgba(255, 82, 48, ${Math.max(0, e.life * 0.75)})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(drawSmoke);
+    }
+
+    resizeCanvas();
+    initParticles();
+    drawSmoke();
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    // UI Logic
+    const fileInput = document.getElementById("fileInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const dropzone = document.getElementById("dropzone");
+    const fileNameEl = document.getElementById("fileName");
+    const inputCode = document.getElementById("inputCode");
+    const outputCode = document.getElementById("outputCode");
+    const roundsEl = document.getElementById("rounds");
+    const obfBtn = document.getElementById("obfBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const dlBtn = document.getElementById("dlBtn");
+    const statusEl = document.getElementById("status");
+
+    let outFileBase = "evade _obsuc";
+
+    function setStatus(msg, ok = false) {
+      statusEl.textContent = msg;
+      statusEl.className = ok ? "status ok" : "status";
+    }
+
+    async function handleFileUpload(file) {
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      setStatus("[UPLOADING] Reading file...");
+
+      try {
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          setStatus(`[ERROR] ${data.error || "Upload failed."}`);
+          return;
+        }
+        inputCode.value = data.code;
+        fileNameEl.textContent = `${data.filename} (${data.chars.toLocaleString()} chars)`;
+        outFileBase = data.filename.replace(/\.(lua|txt)$/i, "") + "_obsuc";
+        setStatus(`[LOADED] ${data.filename} ready.`, true);
+      } catch (err) {
+        setStatus(`[NETWORK] ${err.message}`);
+      }
+    }
+
+    uploadBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      handleFileUpload(fileInput.files && fileInput.files[0]);
+      fileInput.value = "";
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      handleFileUpload(f);
+    });
+
+    obfBtn.addEventListener("click", async () => {
+      obfBtn.disabled = true;
+      obfBtn.textContent = "⚡ Forging...";
+      setStatus("[FORGING] Encoding bytes & locking checksum...");
+
+      try {
+        const res = await fetch("/api/obfuscate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code: inputCode.value,
+            rounds: Number(roundsEl.value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          outputCode.value = "";
+          setStatus(`[ERROR] ${data.error || "Failed."}`);
+        } else {
+          outputCode.value = data.output;
+          setStatus(`[SEALED] Generated ${data.length.toLocaleString()} chars (Delta ready).`, true);
+        }
+      } catch (err) {
+        outputCode.value = "";
+        setStatus(`[NETWORK] ${err.message}`);
+      } finally {
+        obfBtn.disabled = false;
+        obfBtn.textContent = "☠ Forge Payload";
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      inputCode.value = "";
+      outputCode.value = "";
+      fileNameEl.textContent = "Drag/drop file here or paste Lua code below.";
+      outFileBase = "evade _obsuc";
+      setStatus("[CLEARED] Ready.", true);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!outputCode.value) return;
+      try {
+        await navigator.clipboard.writeText(outputCode.value);
+        setStatus("[COPIED] Output copied to clipboard.", true);
+      } catch {
+        outputCode.select();
+        document.execCommand("copy");
+        setStatus("[COPIED] Output copied to clipboard.", true);
+      }
+    });
+
+    dlBtn.addEventListener("click", () => {
+      if (!outputCode.value) return;
+      const blob = new Blob([outputCode.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${outFileBase}.lua`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus(`[DOWNLOADED] ${outFileBase}.lua`, true);
+    });
+  </script>
+</body>
+</html>
