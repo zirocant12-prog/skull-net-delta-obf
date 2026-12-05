@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: skull-net-delta-obf
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
